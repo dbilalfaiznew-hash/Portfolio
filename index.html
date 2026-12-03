@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dawood Faiz</title>
+<meta name="description" content="Dawood Faiz: machine learning research on few-step video generation and world models. Includes the Dream Theatre and Dream Quest project pages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the Dream Theatre treatment, scaled up. A generated frame behind the name, heavy expanded uppercase type, mono eyebrows with a left rule.
+   Each tab has its own accent. Dark by choice. */
+:root{
+  --bg:#07090d; --ink:#edf1ee; --dim:#a9b6b2; --faint:#7f8d89; --rule:rgba(190,212,206,.18); --panel:rgba(12,16,20,.82);
+  --acc:#dc9a45; --acc2:#93c4ae;
+  --display:Archivo,"IBM Plex Sans",system-ui,sans-serif; --sans:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",Consolas,monospace;
+  --barh:60px;
+  color-scheme:dark;
+}
+:root[data-tab="theatre"]{--acc:#dc9a45;--acc2:#93c4ae}
+:root[data-tab="quest"]{--acc:#8b5cf6;--acc2:#22d3ee}
+:root[data-tab="me"]{--acc:#dc9a45;--acc2:#93c4ae}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--sans);padding-block:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+a{color:var(--acc);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1152px;margin:0 auto}
+.full{width:100vw;margin-left:calc(50% - 50vw)}
+
+/* bar */
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));
+  padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));background:rgba(7,9,13,.94);border-bottom:1px solid var(--rule);backdrop-filter:blur(8px)}
+.bar-in{max-width:1152px;margin:0 auto;display:flex;align-items:stretch;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.mark{font-family:var(--display);font-stretch:125%;font-weight:800;text-transform:uppercase;letter-spacing:.02em;font-size:15px;align-self:center;padding:14px 0;white-space:nowrap}
+nav[role=tablist]{display:flex;gap:30px;overflow-x:auto}
+nav button{all:unset;cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:18px 0 14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+nav button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+
+section.panel{display:none}
+section.panel.on{display:block}
+h1,h2,h3{margin:0;font-family:var(--display);font-stretch:125%;font-weight:800;text-transform:uppercase;text-wrap:balance}
+h2{font-size:clamp(34px,6vw,72px);line-height:1;letter-spacing:-.01em;margin-top:16px;max-width:12em}
+h3{font-size:clamp(22px,3vw,32px);line-height:1.05}
+h4{margin:0;font-weight:600;font-size:16px}
+p{margin:0}
+.eyebrow{display:inline-block;font-family:var(--mono);font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);border-left:3px solid var(--acc);padding-left:12px}
+.lede{font-size:clamp(18px,2.4vw,24px);line-height:1.55;color:#dfe8e4;max-width:60ch}
+.note{font-size:15px;color:var(--dim);max-width:70ch}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em}
+.block{padding-top:96px;display:grid;gap:22px}
+
+/* hero: the name, sampled from noise, over the faint frame the second sampler generates */
+.hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:flex-end;overflow:hidden;padding:80px 0 36px}
+#bgCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:.42;filter:saturate(1.1) blur(1px)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(180deg,rgba(7,9,13,.5),rgba(7,9,13,.1) 28%,rgba(7,9,13,.35) 70%,var(--bg)),
+  radial-gradient(ellipse 80% 65% at 50% 52%,rgba(7,9,13,.55),rgba(7,9,13,.05))}
+.hero-in{position:relative;z-index:1;width:100%;display:grid;gap:14px;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.hero-in>*{max-width:1152px;margin-left:auto;margin-right:auto;width:100%}
+#heroCanvas{width:100%;height:clamp(150px,30vw,300px);display:block}
+.hero .cap{color:#d5dfdb;font-size:clamp(15px,1.6vw,17px);line-height:1.55;max-width:60ch}
+.readout{font-family:var(--mono);font-size:12px;color:var(--dim);letter-spacing:.05em;min-height:1.5em}
+.readout b{color:var(--acc);font-weight:500}
+.dial{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--dim)}
+.dial label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.dial output{font-family:var(--mono);color:var(--ink);min-width:8ch}
+input[type=range]{accent-color:var(--acc);width:min(300px,60vw)}
+.btn{all:unset;cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:7px 14px;border:1px solid var(--rule);border-radius:3px;color:var(--ink);background:rgba(7,9,13,.5)}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#0b0f12;font-weight:500;padding:9px 18px;border-radius:4px;box-shadow:0 0 0 0 var(--acc);transition:box-shadow .2s,transform .1s}
+.btn.go:hover{color:#0b0f12;box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent)}
+.btn.go:active{transform:translateY(1px)}
+.inset{display:flex;align-items:center;gap:12px;color:var(--faint)}
+.inset canvas{width:96px;height:54px;border:1px solid var(--rule);display:block;background:#000}
+
+/* ticker */
+.ticker{border-block:1px solid var(--rule);overflow:hidden;background:rgba(7,9,13,.9)}
+.ticker-in{display:flex;width:max-content;animation:slide 60s linear infinite}
+.ticker span{font-family:var(--mono);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:14px 28px;white-space:nowrap}
+.ticker span b{color:var(--acc);font-weight:500}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px}
+.stat{border-top:1px solid var(--rule);padding-top:12px}
+.stat b{display:block;font-family:var(--display);font-stretch:125%;font-weight:800;font-size:44px;line-height:1;color:var(--acc)}
+.stat span{font-size:14.5px;color:var(--dim)}
+ul.pts{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+ul.pts li{padding-left:24px;position:relative;color:var(--dim);max-width:78ch}
+ul.pts li::before{content:"";position:absolute;left:0;top:.8em;width:12px;height:2px;background:var(--acc)}
+ul.pts li b{color:var(--ink);font-weight:600}
+.tl{margin:0;padding:0;list-style:none;border-left:1px solid var(--rule)}
+.tl li{position:relative;padding:0 0 28px 26px}
+.tl li::before{content:"";position:absolute;left:-5px;top:10px;width:9px;height:9px;background:var(--acc)}
+.tl .when{font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.14em}
+.tl .what{font-weight:600}
+.tl .where{color:var(--dim);font-size:16px;max-width:78ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips span{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;border:1px solid var(--rule);padding:5px 12px;color:var(--dim)}
+.meta{display:flex;gap:10px 24px;flex-wrap:wrap;color:var(--dim);font-size:15px;align-items:center}
+.meta b{font-weight:600;color:var(--ink)}
+
+/* portals */
+.portals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.portal{all:unset;cursor:pointer;position:relative;display:flex;align-items:flex-end;min-height:340px;overflow:hidden;border:1px solid var(--rule);isolation:isolate}
+.portal video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.62) saturate(.9);transition:filter .4s,transform .8s}
+.portal::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 30%,rgba(7,9,13,.92))}
+.portal:hover video{filter:brightness(.95) saturate(1.05);transform:scale(1.04)}
+.portal:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.portal div{padding:22px;display:grid;gap:8px}
+.portal .go{font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--pc)}
+.portal p{color:#d5dfdb;font-size:16px;line-height:1.5;max-width:42ch}
+
+/* project tabs: the exact project pages, served from this site */
+.pageframe{display:flex;flex-direction:column;height:calc(100svh - var(--barh) - env(safe-area-inset-top,0px));min-height:520px}
+.pageframe .links{display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:8px 0;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.pageframe .links a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--rule)}
+.pageframe .links a:hover{color:var(--acc);border-color:var(--acc)}
+.pageframe iframe{flex:1;width:100%;border:0;background:#000}
+
+footer{max-width:1152px;margin:0 auto;border-top:1px solid var(--rule);margin-top:96px;padding:22px 0 40px;color:var(--faint);font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.ticker-in{animation:none}html{scroll-behavior:auto}.portal video{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="mark">Dawood Faiz</div>
+    <nav role="tablist" aria-label="Pages">
+      <button role="tab" id="tab-me" aria-controls="p-me" aria-selected="true" data-go="me">Research</button>
+      <button role="tab" id="tab-theatre" aria-controls="p-theatre" aria-selected="false" data-go="theatre">Dream Theatre</button>
+      <button role="tab" id="tab-quest" aria-controls="p-quest" aria-selected="false" data-go="quest">Dream Quest</button>
+    </nav>
+  </div>
+</header>
+
+<!-- RESEARCH -->
+<section class="panel on" id="p-me" role="tabpanel" aria-labelledby="tab-me">
+  <div class="hero full">
+    <canvas id="bgCanvas" width="192" height="108" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <div><span class="eyebrow">Machine learning research · University of Waterloo</span></div>
+      <h1 class="vh">Dawood Faiz</h1>
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="dial">
+        <label for="steps">Sampling steps</label>
+        <input type="range" id="steps" min="1" max="50" value="50">
+        <output id="stepsOut" for="steps">50 steps</output>
+        <button class="btn go" id="replay" type="button">▶ Watch it sample</button>
+      </div>
+      <div class="readout" id="readout"></div>
+      <div class="inset"><canvas id="insetCanvas" width="192" height="108" aria-label="The frame generated by the second sampler"></canvas><span class="mono">Second sampler: generated frame, source of the dot colours</span></div>
+      <p class="cap">The name is sampled from noise by flow matching. Its data is the points that make up the name, and the velocity field is computed exactly from them, so nothing is trained. A second sampler of the same kind, over 24 frames from the Dream Quest video, runs with the same number of steps. Its image only sets the colour of the dots, which is a display choice.</p>
+    </div>
+  </div>
+
+  <div class="ticker full" aria-hidden="true"><div class="ticker-in" id="ticker"></div></div>
+
+  <div class="wrap">
+    <div class="block">
+      <span class="eyebrow">Research projects</span>
+      <div class="portals">
+        <button class="portal" type="button" data-go="theatre" style="--pc:#dc9a45">
+          <video src="videos/theatre_portal.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+          <div><h3>Dream Theatre</h3><p>A Genie-style latent action world model for robotic surgery.</p><span class="go">Open the project page →</span></div>
+        </button>
+        <button class="portal" type="button" data-go="quest" style="--pc:#22d3ee">
+          <video src="videos/quest_portal.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+          <div><h3>Dream Quest</h3><p>A neural game engine for a Legend of Zelda-style action RPG that we can play, prompt, edit from the inside, and train agents in.</p><span class="go">Open the project page →</span></div>
+        </button>
+      </div>
+    </div>
+
+    <div class="block">
+      <span class="eyebrow">First-author paper · under review at CVPR 2027 · coming to arXiv soon</span>
+      <h2>Cold-Start Distillation for Few-Step Autoregressive Video Generation</h2>
+      <p class="lede">A few-step autoregressive diffusion distillation framework that removes the costly ODE initialization used by methods such as Self Forcing and Causal Forcing.</p>
+      <div class="stats">
+        <div class="stat"><b>62</b><span>GPU-hours of training, down from thousands of GPU-hours in methods such as Self Forcing and Causal Forcing</span></div>
+        <div class="stat"><b>84.90</b><span>VBench score, competitive with those methods</span></div>
+        <div class="stat"><b>7</b><span>state-of-the-art baselines benchmarked</span></div>
+        <div class="stat"><b>1</b><span>patent filed, on the dual KV caching mechanism</span></div>
+      </div>
+      <ul class="pts">
+        <li><b>Failure modes.</b> A quantitative and mechanistic study of ODE initialization identifies motion collapse and poor inter-chunk temporal smoothness (ICTS) as the key failure modes of initialization-free training.</li>
+        <li><b>Method.</b> A two-stage training pipeline. A dual KV caching mechanism leverages pretrained attention priors for autoregressive adaptation, and a data-free adversarial training scheme improves ICTS.</li>
+        <li><b>My part.</b> First author. I ran the ablations and attention analyses, benchmarked the seven baselines, and wrote the manuscript and figures.</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <span class="eyebrow">Experience</span>
+      <ol class="tl">
+        <li><div class="when">JAN 2026 – SEP 2026</div><div class="what">Machine Learning &amp; Computer Vision Research Intern · Huawei Noah's Ark Lab</div><div class="where">The cold-start distillation paper above. Also distilled an industrial video-to-video diffusion model from 50 to 4 denoising steps by adapting TurboDiffusion's score-regularized continuous-time consistency distillation (rCM). That involved implementing architecture-specific Jacobian-vector products (JVPs) for forward-mode differentiation and large-scale multi-node distributed training.</div></li>
+        <li><div class="when">SEP 2025 – DEC 2025</div><div class="what">Undergraduate Researcher · UR2PhD Program, University of Waterloo</div><div class="where">Explored CLIP architectures and studied CAT-Pruning, a token-pruning method for faster diffusion inference, and drafted a research proposal combining CAT-Pruning and caching to accelerate diffusion image generation.</div></li>
+        <li><div class="when">EXPECTED 08/2029</div><div class="what">Bachelor of Computer Science, Co-op · University of Waterloo</div><div class="where">Currently in Year 2B.</div></li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <span class="eyebrow">Skills</span>
+      <div class="chips"><span>Python</span><span>PyTorch</span><span>Deep learning</span><span>Computer vision</span><span>Generative AI</span><span>Video diffusion</span><span>World models</span><span>Reinforcement learning</span><span>Mechanistic interpretability</span><span>Diffusion distillation</span><span>Transformers</span><span>Distributed training</span><span>Autoregressive generation</span></div>
+      <div class="meta">
+        <span class="mono" id="mail">dbfaiz@uwaterloo.ca</span><button class="btn" id="copyMail" type="button">Copy</button>
+        <a href="https://www.linkedin.com/in/dawood-faiz" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/dbilalfaiznew-hash" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THE PROJECT PAGES, as published -->
+<section class="panel full" id="p-theatre" role="tabpanel" aria-labelledby="tab-theatre" hidden>
+  <div class="pageframe">
+    <div class="links wrap" style="width:100%;padding-inline:max(16px,env(safe-area-inset-left,0px))"><span>Dream Theatre project page</span><a href="https://dbilalfaiznew-hash.github.io/Dream-Theatre/" target="_blank" rel="noopener">Open on GitHub Pages ↗</a><a href="https://github.com/dbilalfaiznew-hash/Dream-Theatre" target="_blank" rel="noopener">Code and credits ↗</a></div>
+    <iframe id="f-theatre" data-src="https://dbilalfaiznew-hash.github.io/Dream-Theatre/" title="Dream Theatre project page"></iframe>
+  </div>
+</section>
+<section class="panel full" id="p-quest" role="tabpanel" aria-labelledby="tab-quest" hidden>
+  <div class="pageframe">
+    <div class="links wrap" style="width:100%;padding-inline:max(16px,env(safe-area-inset-left,0px))"><span>Dream Quest project page</span><a href="https://dbilalfaiznew-hash.github.io/Dream-Quest/" target="_blank" rel="noopener">Open on GitHub Pages ↗</a><a href="https://github.com/dbilalfaiznew-hash/Dream-Quest" target="_blank" rel="noopener">Code and credits ↗</a></div>
+    <iframe id="f-quest" data-src="https://dbilalfaiznew-hash.github.io/Dream-Quest/" title="Dream Quest project page"></iframe>
+  </div>
+</section>
+
+<footer id="foot"><span>Dawood Faiz · Waterloo, Ontario</span><span class="mono">Project pages shown as published</span></footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement, TABS = ['me', 'theatre', 'quest'], booted = false;
+  function cssVar(n) { return getComputedStyle(root).getPropertyValue(n).trim(); }
+  function rgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function barH() { var b = document.querySelector('header.bar'); root.style.setProperty('--barh', b.offsetHeight + 'px'); }
+
+  /* ticker of facts, each one stated on the resume or on a project page */
+  var facts = [['62', 'GPU-hours for cold-start distillation'], ['84.90', 'VBench'], ['50 → 4', 'steps, industrial video-to-video model'], ['50 → 5', 'steps, Dream Theatre'], ['7', 'baselines benchmarked'], ['4–6×', 'more orbs than random play, Dream Quest'], ['1.5×', 'more monsters defeated than random play']];
+  var th = ''; for (var r = 0; r < 4; r++) facts.forEach(function (f) { th += '<span><b>' + f[0] + '</b> ' + f[1] + '</span>'; });
+  document.getElementById('ticker').innerHTML = th;
+
+  /* ---------- tabs ---------- */
+  function show(name, push) {
+    if (TABS.indexOf(name) < 0) name = 'me';
+    root.setAttribute('data-tab', name);
+    TABS.forEach(function (t) {
+      var on = t === name, p = document.getElementById('p-' + t);
+      p.hidden = !on; p.classList.toggle('on', on);
+      document.getElementById('tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (push && location.hash !== '#' + name) { try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; } }
+    barH(); window.scrollTo(0, 0);
+    var f = document.getElementById('f-' + name);
+    if (f && !f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-src'));
+    document.querySelectorAll('#p-me video').forEach(function (v) { if (name === 'me') { var q = v.play(); if (q && q.catch) q.catch(function () {}); } else v.pause(); });
+    document.getElementById('foot').style.display = name === 'me' ? '' : 'none';
+    if (name === 'me' && ready) { layoutName(); run(true); }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b) return;
+    e.preventDefault(); show(b.getAttribute('data-go'), true);
+  });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1), false); });
+
+  /* ---------- the sampler ----------
+     Flow matching with the exact (marginal) velocity field of a finite data set (the points of the name), linear path x_t = t*x1 + (1-t)*eps, eps ~ N(mu, s^2 I).
+     Given x_t, data point k has posterior weight proportional to exp(-|x_t - t*x1_k - (1-t)*mu|^2 / (2 (1-t)^2 s^2)); the velocity is
+     (E[x1 | x_t] - x_t) / (1 - t). N equal Euler steps in t. No network is trained. */
+  var hc = document.getElementById('heroCanvas'), hx = hc.getContext('2d');
+  var stepsEl = document.getElementById('steps'), outEl = document.getElementById('stepsOut'), readout = document.getElementById('readout');
+  var K = 24, GW = 192, GH = 108, D = GW * GH * 3, SPR = 6, frames = null, fnorms = null;
+  var ic = document.getElementById('insetCanvas'), ix = ic.getContext('2d'), iImg = ix.createImageData(GW, GH);
+  var bc = document.getElementById('bgCanvas'), bx = bc.getContext('2d');
+  var HW = 0, HH = 0, DPR = 1, S0 = 1, MX = 0, MY = 0, TX = null, TY = null, M = 0, timer = 0, ready = false;
+
+  function randn() { var u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * Math.random()); }
+  function steps() { return parseInt(stepsEl.value, 10); }
+
+  /* second sampler: the same flow matching with epsilon ~ N(0, I), over the 24 frames as vectors */
+  function loadFrames(cb) {
+    var im = new Image();
+    im.onload = function () {
+      var c = document.createElement('canvas'); c.width = GW * SPR; c.height = GH * 4;
+      var x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      frames = new Float32Array(K * D); fnorms = new Float32Array(K);
+      for (var k = 0; k < K; k++) {
+        var d = x.getImageData((k % SPR) * GW, Math.floor(k / SPR) * GH, GW, GH).data, s = 0, o = k * D, j = 0;
+        for (var i = 0; i < GW * GH; i++) for (var ch = 0; ch < 3; ch++) { var v = d[i * 4 + ch] / 127.5 - 1; frames[o + j++] = v; s += v * v; }
+        fnorms[k] = s;
+      }
+      cb();
+    };
+    im.onerror = function () { cb(); };
+    im.src = 'assets/frames.png';
+  }
+  function frameStep(x, t, N) {
+    var om = 1 - t, lg = new Float32Array(K), best = -1e30, k, j;
+    for (k = 0; k < K; k++) {
+      var dot = 0, o = k * D; for (j = 0; j < D; j++) dot += x[j] * frames[o + j];
+      lg[k] = (2 * t * dot - t * t * fnorms[k]) / (2 * om * om); if (lg[k] > best) best = lg[k];
+    }
+    var sw = 0; for (k = 0; k < K; k++) { lg[k] = Math.exp(lg[k] - best); sw += lg[k]; }
+    var mean = new Float32Array(D);
+    for (k = 0; k < K; k++) { var wk = lg[k] / sw; if (wk < 1e-6) continue; var o2 = k * D; for (j = 0; j < D; j++) mean[j] += wk * frames[o2 + j]; }
+    var c = 1 / N / om, nx = new Float32Array(D);
+    for (j = 0; j < D; j++) nx[j] = x[j] + (mean[j] - x[j]) * c;
+    return nx;
+  }
+  function frameNoise() { var x = new Float32Array(D); for (var i = 0; i < D; i++) x[i] = randn(); return x; }
+
+  function layoutName() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var w = hc.clientWidth, h = hc.clientHeight; if (!w) return false;
+    HW = hc.width = Math.round(w * DPR); HH = hc.height = Math.round(h * DPR);
+    var off = document.createElement('canvas'); off.width = HW; off.height = HH;
+    var o = off.getContext('2d'), fs = HH * 0.8, f = function (s) { return '900 ' + s + 'px Archivo,"IBM Plex Sans",sans-serif'; };
+    o.font = f(fs);
+    var tw = o.measureText('DAWOOD FAIZ').width;
+    if (tw > HW * 0.98) { fs = fs * HW * 0.98 / tw; o.font = f(fs); tw = o.measureText('DAWOOD FAIZ').width; }
+    o.fillStyle = '#fff'; o.textBaseline = 'middle'; o.fillText('DAWOOD FAIZ', (HW - tw) / 2, HH * 0.54);
+    var img = o.getImageData(0, 0, HW, HH).data, all = [], g = Math.max(2, Math.round(DPR * 2)), i, j;
+    for (var y = 0; y < HH; y += g) for (var x = 0; x < HW; x += g) if (img[(y * HW + x) * 4 + 3] > 140) all.push(x, y);
+    var n = all.length / 2, order = []; M = Math.min(1200, n);
+    for (i = 0; i < n; i++) order.push(i);
+    for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); var tt = order[i]; order[i] = order[j]; order[j] = tt; }
+    TX = new Float32Array(M); TY = new Float32Array(M);
+    for (i = 0; i < M; i++) { TX[i] = all[2 * order[i]]; TY[i] = all[2 * order[i] + 1]; }
+    S0 = HW * 0.2; MX = HW / 2; MY = HH / 2;
+    return true;
+  }
+
+  function stepOnce(px, py, t, N) {
+    var i, k, om = 1 - t, inv = 1 / (2 * om * om * S0 * S0), bx = om * MX, by = om * MY, c = 1 / N / om;
+    var nx = new Float32Array(M), ny = new Float32Array(M), w = new Float32Array(M);
+    for (i = 0; i < M; i++) {
+      var x = px[i], y = py[i], best = -1e30;
+      for (k = 0; k < M; k++) { var dx = x - t * TX[k] - bx, dy = y - t * TY[k] - by, l = -(dx * dx + dy * dy) * inv; w[k] = l; if (l > best) best = l; }
+      var sw = 0, sx = 0, sy = 0;
+      for (k = 0; k < M; k++) { var e = Math.exp(w[k] - best); sw += e; sx += e * TX[k]; sy += e * TY[k]; }
+      nx[i] = x + (sx / sw - x) * c; ny[i] = y + (sy / sw - y) * c;
+    }
+    return [nx, ny];
+  }
+  function noise() {
+    var px = new Float32Array(M), py = new Float32Array(M);
+    for (var i = 0; i < M; i++) { px[i] = MX + randn() * S0; py[i] = MY + randn() * S0; }
+    return [px, py];
+  }
+  function draw(st, k, N, fr) {
+    var a = rgb(cssVar('--acc')), sz = 2.8 * DPR, al = 0.55 + 0.45 * (k / N), i, j;
+    if (fr) {
+      var px = iImg.data, p = 0; j = 0;
+      for (i = 0; i < GW * GH; i++) { for (var ch = 0; ch < 3; ch++) { var v = (fr[j++] + 1) * 127.5; px[p++] = v < 0 ? 0 : v > 255 ? 255 : v; } px[p++] = 255; }
+      ix.putImageData(iImg, 0, 0); bx.putImageData(iImg, 0, 0);
+    }
+    hx.clearRect(0, 0, HW, HH);
+    for (i = 0; i < M; i++) {
+      var r = 237, g = 241, b = 238;
+      if (fr) {
+        var u = Math.min(GW - 1, Math.max(0, Math.floor(st[0][i] / HW * GW))), vv = Math.min(GH - 1, Math.max(0, Math.floor(st[1][i] / HH * GH))), q = (vv * GW + u) * 3;
+        r = Math.min(255, Math.max(0, (fr[q] + 1) * 191)) * 0.8 + 47; g = Math.min(255, Math.max(0, (fr[q + 1] + 1) * 191)) * 0.8 + 48; b = Math.min(255, Math.max(0, (fr[q + 2] + 1) * 191)) * 0.8 + 48;
+      }
+      hx.fillStyle = 'rgba(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ',' + al + ')';
+      hx.fillRect(st[0][i] - sz / 2, st[1][i] - sz / 2, sz, sz);
+    }
+  }
+  function label(N) { readout.innerHTML = N + (N === 1 ? ' step' : ' steps'); }
+
+  /* instant: compute all steps and show the finished sample. Otherwise show the sampler running, one step at a time. */
+  function run(instant) {
+    clearTimeout(timer);
+    if (!TX) return;
+    var N = steps(), st = noise(), fr = frames ? frameNoise() : null, k = 0;
+    if (reduce) { for (k = 0; k < N; k++) { st = stepOnce(st[0], st[1], k / N, N); if (fr) fr = frameStep(fr, k / N, N); } draw(st, N, N, fr); label(N); return; }
+    if (instant) {                                  /* finished sample, computed one step per timer tick so the page stays responsive */
+      readout.textContent = 'rendering ' + N + ' steps…';
+      (function quiet() {
+        st = stepOnce(st[0], st[1], k / N, N); if (fr) fr = frameStep(fr, k / N, N); k++;
+        if (k < N) timer = setTimeout(quiet, 0); else { draw(st, N, N, fr); label(N); }
+      })();
+      return;
+    }
+    draw(st, 0, N, fr); readout.innerHTML = 'step <b>0</b> / ' + N + ' · t = 0.00';
+    var gap = Math.max(30, 2600 / N);
+    (function tick() {
+      st = stepOnce(st[0], st[1], k / N, N); if (fr) fr = frameStep(fr, k / N, N); k++;
+      draw(st, k, N, fr);
+      if (k < N) { readout.innerHTML = 'step <b>' + k + '</b> / ' + N + ' · t = ' + (k / N).toFixed(2); timer = setTimeout(tick, gap); } else label(N);
+    })();
+  }
+
+  stepsEl.addEventListener('input', function () { var n = steps(); outEl.textContent = n + (n === 1 ? ' step' : ' steps'); });
+  stepsEl.addEventListener('change', function () { run(false); });
+  document.getElementById('replay').addEventListener('click', function () { run(false); });
+  var rt = 0;
+  window.addEventListener('resize', function () { barH(); clearTimeout(rt); rt = setTimeout(function () { if (root.getAttribute('data-tab') === 'me' && layoutName()) run(true); }, 250); });
+  function boot() { if (ready) return; if (layoutName()) { ready = true; run(true); } }
+  loadFrames(function () { if (document.fonts && document.fonts.load) document.fonts.load('900 40px Archivo').then(boot, boot); else boot(); });   /* first view: an already finished sample */
+  setTimeout(boot, 3000);
+
+  document.getElementById('copyMail').addEventListener('click', function () {
+    var btn = this, el = document.getElementById('mail');
+    function pick() { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); }
+    try { navigator.clipboard.writeText(el.textContent).then(done, pick); } catch (e) { pick(); }
+  });
+
+  var first = TABS.indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : 'me';
+  show(first, false);
+})();
+</script>
+
+</body>
+</html>
