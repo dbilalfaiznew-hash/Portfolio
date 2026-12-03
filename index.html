@@ -285,7 +285,8 @@ footer{max-width:1152px;margin:0 auto;border-top:1px solid var(--rule);margin-to
   /* ---------- the sampler ----------
      Flow matching with the exact (marginal) velocity field of a finite data set (the points of the name), linear path x_t = t*x1 + (1-t)*eps, eps ~ N(mu, s^2 I).
      Given x_t, data point k has posterior weight proportional to exp(-|x_t - t*x1_k - (1-t)*mu|^2 / (2 (1-t)^2 s^2)); the velocity is
-     (E[x1 | x_t] - x_t) / (1 - t). N equal Euler steps in t. No network is trained. */
+     (E[x1 | x_t] - x_t) / (1 - t). N equal Euler steps in t. No network is trained.
+     Displayed time follows the SD3 / Wan convention, t_shown = 1 - t: noise at t = 1, data at t = 0. */
   var hc = document.getElementById('heroCanvas'), hx = hc.getContext('2d');
   var stepsEl = document.getElementById('steps'), outEl = document.getElementById('stepsOut'), readout = document.getElementById('readout');
   var K = 24, GW = 192, GH = 108, D = GW * GH * 3, SPR = 6, frames = null, fnorms = null;
@@ -400,12 +401,12 @@ footer{max-width:1152px;margin:0 auto;border-top:1px solid var(--rule);margin-to
       })();
       return;
     }
-    draw(st, 0, N, fr); readout.innerHTML = 'step <b>0</b> / ' + N + ' · t = 0.00';
+    draw(st, 0, N, fr); readout.innerHTML = 'step <b>0</b> / ' + N + ' · t = 1.00';
     var gap = Math.max(30, 2600 / N);
     (function tick() {
       st = stepOnce(st[0], st[1], k / N, N); if (fr) fr = frameStep(fr, k / N, N); k++;
       draw(st, k, N, fr);
-      if (k < N) { readout.innerHTML = 'step <b>' + k + '</b> / ' + N + ' · t = ' + (k / N).toFixed(2); timer = setTimeout(tick, gap); } else label(N);
+      if (k < N) { readout.innerHTML = 'step <b>' + k + '</b> / ' + N + ' · t = ' + (1 - k / N).toFixed(2); timer = setTimeout(tick, gap); } else label(N);
     })();
   }
 
